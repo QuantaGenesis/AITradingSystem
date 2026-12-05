@@ -107,7 +107,7 @@ Now deploy the physical trigger service that listens to market sources, processe
    - **`EVENT_WS_TRIGGER_TOKEN`**: Paste the **Trigger Token** copied in Step 3.
    - **`EVENT_WS_URL`**: Set to the central backend event gateway, usually `ws://localhost:8000/ws/events`.
    - Configure your news providers (e.g. `NEWS_PROVIDERS=["alpaca"]` or `["coindesk"]`) and their respective API keys if necessary.
-   - Configure your LLM library parameters (e.g., `LLM_LIBRARY=litellm`, `API_KEY=your_llm_api_key`).
+   - Set `LITELLM_API_KEYS` and the analysis and parsing models (`LITELLM_MODEL_ANALYZE` and `LITELLM_MODEL_PARSE`), or supply the model and keys in the trigger settings.
 4. Sync dependencies and run the service:
    ```bash
    uv sync
@@ -136,7 +136,7 @@ This service receives trigger signals, orchestrates an AI agent discussion, and 
 3. Open `.env` in a text editor and populate the keys:
    - **`TRADING_GROUP_TOKEN`**: Paste the **Trading Group Token** copied in Step 2.
    - **`EVENT_WS_URL`**: Set to the central backend event gateway, usually `ws://localhost:8000/ws/events`.
-   - Configure the LLM parameters (e.g., `LLM_LIBRARY=litellm`, `API_KEY=your_llm_api_key`).
+   - Set `API_KEY` and `AGENT_MODEL` for LiteLLM, or configure the member’s provider, model and credentials in the dashboard.
 4. Sync dependencies and run the service:
    ```bash
    uv sync

@@ -1,0 +1,5 @@
+.env
+.install_mode
+.db_mode
+.run/
+research.env

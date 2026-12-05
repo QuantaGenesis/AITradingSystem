@@ -40,13 +40,15 @@ An **interval** sets the primary timeframe for the trading group's analysis. Exa
 
 A **provider** is an LLM API integration. You configure the provider name and the API key. Members of trading groups reference a provider + model combination.
 
-Supported provider types include OpenRouter, LiteLLM-compatible endpoints, and gpt4free.
+Model requests use LiteLLM. Enter the provider identifier (for example, `openrouter`) and its model ID. Set an API base when using a custom endpoint.
 
 ---
 
 ## Roles
 
 **Roles** define the function of each AI member inside a trading group.
+
+In **Bot Roles**, edit **Default prompt** and save the role policy. Members that inherit this role receive the updated prompt for their next discussion. Clear the field and save to restore the built-in prompt. New custom roles also receive an editable starting prompt.
 
 | Role Code | Function |
 |---|---|

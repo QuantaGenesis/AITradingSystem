@@ -82,7 +82,6 @@ Each trigger token allows **exactly one active WebSocket connection** at a time.
 
 | Name | Description |
 |---|---|
-| `AITradingSystem-analyzer` | News analyzer using LangChain + OpenRouter |
-| Analyzer v2 (gpt4free) | Identical architecture, uses free LLM APIs |
+| `AITradingSystem-analyzer` | Analyzes news through LiteLLM and publishes structured events |
 
 See the [Trigger Integration Guide](/dev-guide/integration/trigger) to build your own.

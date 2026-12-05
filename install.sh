@@ -3,7 +3,7 @@ set -e
 
 # Repository URLs
 BACKEND_REPO="https://github.com/QuantaGenesis/AITradingSystem-backend.git"
-FRONTEND_REPO="https://github.com/QuantaGenesis/AITradingSystem-frontend.git"
+FRONTEND_REPO="https://github.com/QuantaGenesis/AITradingSystem-frontend-new.git"
 
 echo "======================================================"
 echo "   QuantaGenesis AITradingSystem Management Script    "
@@ -15,12 +15,30 @@ prompt_with_default() {
     local default_val="$2"
     local var_name="$3"
     
-    read -p "$prompt [$default_val]: " input_val
-    if [ -z "$input_val" ]; then
-        eval "$var_name=\"$default_val\""
-    else
-        eval "$var_name=\"$input_val\""
+    local input_val
+    read -r -p "$prompt [$default_val]: " input_val
+    printf -v "$var_name" '%s' "${input_val:-$default_val}"
+}
+
+prompt_secret() {
+    local label=$1 var_name=$2 value
+    read -r -s -p "$label (leave blank to generate): " value
+    echo
+    if [[ -z $value ]]; then
+        if command -v python3 >/dev/null; then
+            value=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
+        else
+            value=$(openssl rand -hex 32)
+        fi
+        echo "Generated $label. Retrieve it from .env after setup."
     fi
+    printf -v "$var_name" '%s' "$value"
+}
+
+write_private_env() {
+    (umask 077; touch .env)
+    chmod 600 .env
+    cat > .env
 }
 
 COMMAND=$1
@@ -73,18 +91,17 @@ if [ "$COMMAND" = "setup" ]; then
     echo "   General Configuration                              "
     echo "======================================================"
     prompt_with_default "Enter Admin Username" "admin" ADMIN_USERNAME
-    prompt_with_default "Enter Admin Password" "admin" ADMIN_PASSWORD
+    prompt_secret "Admin password" ADMIN_PASSWORD
     prompt_with_default "Enter CORS Origins" "*" CORS_ORIGINS
     prompt_with_default "Enter Frontend Port on Host" "3333" FRONTEND_PORT
-    prompt_with_default "Enter VITE_API_BASE_URL" "http://localhost:8000" VITE_API_BASE_URL
+    prompt_with_default "Public API URL (leave empty for same-origin proxy)" "" NEXT_PUBLIC_API_URL
     prompt_with_default "Enter Order Sync Interval (seconds)" "60" ORDER_SYNC_INTERVAL_S
     prompt_with_default "Enable Experience Extraction? (true/false)" "true" EXPERIENCE_EXTRACTION_ENABLED
     prompt_with_default "Enter Experience Extraction Interval (seconds)" "300" EXPERIENCE_EXTRACTION_INTERVAL_S
     prompt_with_default "Enter Experience LLM Model" "" EXPERIENCE_LLM_MODEL
 
-    DEFAULT_SECRET=$(python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null || openssl rand -hex 32 || echo "super-secret-key-$(date +%s)")
-    prompt_with_default "Enter AUTH_SECRET (JWT signing key)" "$DEFAULT_SECRET" AUTH_SECRET
-    
+    prompt_secret "AUTH_SECRET (JWT signing key)" AUTH_SECRET
+
     # DIRECT SETUP
     if [ "$INSTALL_MODE" = "1" ]; then
         echo ""
@@ -104,33 +121,36 @@ if [ "$COMMAND" = "setup" ]; then
         prompt_with_default "Enter Database URL/Path" "postgresql://postgres:password@localhost:5432/aitrading" DB_URL
         
         # Write .env at root
-        cat << EOF > .env
+        write_private_env << EOF
 DATABASE_URL=${DB_URL}
 AUTH_SECRET=${AUTH_SECRET}
 ADMIN_USERNAME=${ADMIN_USERNAME}
 ADMIN_PASSWORD=${ADMIN_PASSWORD}
 CORS_ORIGINS=${CORS_ORIGINS}
 FRONTEND_PORT=${FRONTEND_PORT}
-VITE_API_BASE_URL=${VITE_API_BASE_URL}
+NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 ORDER_SYNC_INTERVAL_S=${ORDER_SYNC_INTERVAL_S}
 EXPERIENCE_EXTRACTION_ENABLED=${EXPERIENCE_EXTRACTION_ENABLED}
 EXPERIENCE_EXTRACTION_INTERVAL_S=${EXPERIENCE_EXTRACTION_INTERVAL_S}
 EXPERIENCE_LLM_MODEL=${EXPERIENCE_LLM_MODEL}
 EOF
 
-        cp .env AITradingSystem-backend/.env
-        echo "VITE_API_BASE_URL=${VITE_API_BASE_URL}" > AITradingSystem-frontend/.env
+        install -m 600 .env AITradingSystem-backend/.env
+        cat << EOF > AITradingSystem-frontend-new/.env
+NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+BACKEND_INTERNAL_URL=http://127.0.0.1:8000
+EOF
         
         echo ""
         echo "[+] Installing Backend Dependencies with uv..."
         cd AITradingSystem-backend
-        uv sync
+        uv sync --locked
         cd ..
         
         echo ""
         echo "[+] Installing Frontend Dependencies..."
-        cd AITradingSystem-frontend
-        pnpm install
+        cd AITradingSystem-frontend-new
+        pnpm install --frozen-lockfile
         pnpm run build
         cd ..
         
@@ -155,12 +175,12 @@ EOF
             prompt_with_default "Enter Database URL/Path" "postgresql://postgres:password@localhost:5432/aitrading" DB_URL
             DB_PASS=""
         else
-            prompt_with_default "Enter PostgreSQL Password for Docker" "securepassword" DB_PASS
+            prompt_secret "PostgreSQL password" DB_PASS
             DB_URL="postgresql+psycopg://postgres:${DB_PASS}@database:5432/aitrading"
         fi
         
         # Write .env at root
-        cat << EOF > .env
+        write_private_env << EOF
 DATABASE_URL=${DB_URL}
 POSTGRES_PASSWORD=${DB_PASS}
 AUTH_SECRET=${AUTH_SECRET}
@@ -168,15 +188,15 @@ ADMIN_USERNAME=${ADMIN_USERNAME}
 ADMIN_PASSWORD=${ADMIN_PASSWORD}
 CORS_ORIGINS=${CORS_ORIGINS}
 FRONTEND_PORT=${FRONTEND_PORT}
-VITE_API_BASE_URL=${VITE_API_BASE_URL}
+NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 ORDER_SYNC_INTERVAL_S=${ORDER_SYNC_INTERVAL_S}
 EXPERIENCE_EXTRACTION_ENABLED=${EXPERIENCE_EXTRACTION_ENABLED}
 EXPERIENCE_EXTRACTION_INTERVAL_S=${EXPERIENCE_EXTRACTION_INTERVAL_S}
 EXPERIENCE_LLM_MODEL=${EXPERIENCE_LLM_MODEL}
 EOF
 
-        cp .env AITradingSystem-backend/.env
-        echo "VITE_API_BASE_URL=${VITE_API_BASE_URL}" > AITradingSystem-frontend/.env
+        install -m 600 .env AITradingSystem-backend/.env
+        echo "NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}" > AITradingSystem-frontend-new/.env
         
         if [ "$DB_MODE" = "1" ]; then
             # Generate docker-compose without DB
@@ -206,15 +226,19 @@ services:
 
   frontend:
     build:
-      context: ./AITradingSystem-frontend
+      context: ./AITradingSystem-frontend-new
       dockerfile: Dockerfile
       args:
-        - VITE_API_BASE_URL=${VITE_API_BASE_URL}
+        - BACKEND_INTERNAL_URL=http://backend:8000
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-}
+        - NEXT_PUBLIC_WS_URL=${NEXT_PUBLIC_WS_URL:-}
     image: aitrading-frontend:latest
     container_name: aitrading-frontend
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8000
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${FRONTEND_PORT:-3333}:80"
+      - "127.0.0.1:${FRONTEND_PORT:-3333}:3000"
     depends_on:
       - backend
 
@@ -271,15 +295,19 @@ services:
 
   frontend:
     build:
-      context: ./AITradingSystem-frontend
+      context: ./AITradingSystem-frontend-new
       dockerfile: Dockerfile
       args:
-        - VITE_API_BASE_URL=${VITE_API_BASE_URL}
+        - BACKEND_INTERNAL_URL=http://backend:8000
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-}
+        - NEXT_PUBLIC_WS_URL=${NEXT_PUBLIC_WS_URL:-}
     image: aitrading-frontend:latest
     container_name: aitrading-frontend
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8000
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${FRONTEND_PORT:-3333}:80"
+      - "127.0.0.1:${FRONTEND_PORT:-3333}:3000"
     depends_on:
       - backend
 
@@ -310,7 +338,7 @@ fi
 # ==============================================================================
 if [ "$COMMAND" = "start" ]; then
     
-    if [ ! -f ".install_mode" ] || [ ! -d "AITradingSystem-backend" ] || [ ! -d "AITradingSystem-frontend" ]; then
+    if [ ! -f ".install_mode" ] || [ ! -d "AITradingSystem-backend" ] || [ ! -d "AITradingSystem-frontend-new" ]; then
         echo "[!] The project does not appear to be fully installed."
         echo "    Please run './install.sh setup' first."
         exit 1
@@ -336,13 +364,13 @@ if [ "$COMMAND" = "start" ]; then
     if [ "$INSTALL_MODE" = "1" ]; then
         echo "[+] Starting Backend (localhost:8000)..."
         cd AITradingSystem-backend
-        nohup uv run app/main.py --host 127.0.0.1 --port 8000 > backend.log 2>&1 &
+        nohup uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 > backend.log 2>&1 &
         echo $! > backend.pid
         cd ..
         
-        echo "[+] Starting Frontend Preview (localhost:${FRONTEND_PORT})..."
-        cd AITradingSystem-frontend
-        nohup pnpm run preview --host 127.0.0.1 --port ${FRONTEND_PORT} > frontend.log 2>&1 &
+        echo "[+] Starting Frontend (localhost:${FRONTEND_PORT})..."
+        cd AITradingSystem-frontend-new
+        nohup pnpm run start --hostname 127.0.0.1 --port "${FRONTEND_PORT}" > frontend.log 2>&1 &
         echo $! > frontend.pid
         cd ..
         
@@ -351,12 +379,12 @@ if [ "$COMMAND" = "start" ]; then
         echo "   Application Started!                               "
         echo "======================================================"
         echo "Backend is running in the background (PID: $(cat AITradingSystem-backend/backend.pid))"
-        echo "Frontend is running in the background (PID: $(cat AITradingSystem-frontend/frontend.pid))"
+        echo "Frontend is running in the background (PID: $(cat AITradingSystem-frontend-new/frontend.pid))"
         echo ""
         echo "Access the frontend at: http://127.0.0.1:${FRONTEND_PORT}"
         echo "Access the backend API at: http://127.0.0.1:8000"
         echo ""
-        echo "Logs are available in AITradingSystem-backend/backend.log and AITradingSystem-frontend/frontend.log"
+        echo "Logs are available in AITradingSystem-backend/backend.log and AITradingSystem-frontend-new/frontend.log"
         echo ""
         
     elif [ "$INSTALL_MODE" = "2" ]; then

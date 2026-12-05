@@ -26,7 +26,7 @@ The platform is designed around **extreme modularity and custom integration**:
 
 ### Trigger Services
 - Standalone processes that monitor external data sources.
-- Examples include the `analyzer` (LangChain) or `analyzer2` (gpt4free) for news analysis.
+- The news analyzer uses LiteLLM to analyze articles and convert them into structured events.
 - **Extensible**: You can easily build new triggers (RSI, Social Monitoring) that connect via WebSocket.
 
 ### Trading Group Services

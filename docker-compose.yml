@@ -53,17 +53,19 @@ services:
 
   frontend:
     build:
-      context: ../AITradingSystem-frontend
+      context: ../AITradingSystem-frontend-new
       dockerfile: Dockerfile
       args:
-        # Để trống = frontend gọi API qua nginx proxy (/api → backend:8000)
-        # Set nếu dùng subdomain riêng: VITE_API_BASE_URL=https://api.example.com
-        - VITE_API_BASE_URL=${VITE_API_BASE_URL:-}
+        BACKEND_INTERNAL_URL: http://backend:8000
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-${VITE_API_BASE_URL:-}}
+        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-}
     image: aitrading-frontend:latest
     container_name: aitrading-frontend
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8000
     restart: unless-stopped
     ports:
-      - "${FRONTEND_PORT:-3333}:80"
+      - "${FRONTEND_PORT:-3333}:3000"
     depends_on:
       - backend
 

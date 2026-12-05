@@ -44,6 +44,16 @@ docker compose up -d
 
 Navigate to `http://localhost:3333` and log in with the `admin` account.
 
+## Analysis groups and the shared graph
+
+Upgrade the backend, dashboard and both harnesses together. Run `alembic upgrade head` in the backend environment before starting the upgraded services.
+
+1. In **Basic Config → Bot Roles**, choose analysis tools and installed skills for each role. Grant graph editing to the roles that maintain findings and relationships.
+2. In **Trading Groups**, select **Analysis only**, choose the market, symbol and interval, then assign members. Connect the agent-tradinggroup harness using the group's token.
+3. In **Triggers**, enable graph access for the analyzer and connect it with that trigger's token. News signals start group discussions.
+4. Add instruments in **Basic Config → Symbols**. Each symbol gets one asset in **Graph**. Removing a symbol removes its asset and incident relationships. Other nodes and their relationships stay available for research.
+5. Open **Graph** to inspect events, assets, factors and their directed relationships. A relationship can include evidence and a signed impact weight. Each change records its author. If another writer has updated the graph, reopen the item at the latest revision before saving.
+
 ## 🧱 Architecture
 
 The platform runs as a set of independent standalone services connected to a central FastAPI backend over WebSocket:

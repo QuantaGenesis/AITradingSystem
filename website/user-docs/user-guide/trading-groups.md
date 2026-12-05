@@ -31,7 +31,7 @@ AITradingSystem offers **two flexible ways** to deploy and use a trading group, 
    - **Margin (USDT)** — default capital per trade
    - **Position Mode** — `oneway` or `hedge`
 3. Under the **Trade Account** section of the group settings, select the configured exchange account from the dropdown list and click **Bind**.
-4. Add **members** — each member needs a role, provider, model, and system prompt.
+4. Add **members** and select a role, provider and model. The form shows the role's default prompt.
 5. Ensure at least one member has the `group_leader` role.
 6. Save and copy the auto-generated **token** immediately.
 
@@ -48,6 +48,8 @@ AITradingSystem offers **two flexible ways** to deploy and use a trading group, 
 | `experience_retriever` | Retrieves relevant past trade lessons (future capability) |
 
 Each member can use a different LLM provider and model. The group leader typically uses your most capable model.
+
+In **Members**, select **Customize for this group** when adding or editing a member to edit a copy of the role prompt. Save the member to apply this version to that member alone. Clear the checkbox and save to follow the role default again. Tool, skill and graph permissions come from the assigned role.
 
 ---
 
