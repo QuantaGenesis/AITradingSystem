@@ -1,0 +1,101 @@
+name: Frontend CI and deploy
+run-name: Deploy frontend ${{ github.ref_name }}
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-production-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref_type == 'tag' && github.event.created && !github.event.deleted
+    runs-on:
+      group: AITradingSystem
+      labels: linux
+    timeout-minutes: 45
+    env:
+      AITRADING_STACK_DIR: ${{ vars.AITRADING_STACK_DIR }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Build Next.js with the production API settings
+        run: |
+          cd -- "${AITRADING_STACK_DIR:-$HOME/aitrading/AITradingSystem}"
+          docker compose -p aitrading -f docker-compose.yml -f docker-compose.override.yml -f - build frontend <<'YAML'
+          services:
+            frontend:
+              image: aitrading-frontend:${GITHUB_REF_NAME:?}
+              build:
+                context: ${GITHUB_WORKSPACE:?}
+                labels:
+                  org.opencontainers.image.revision: ${GITHUB_SHA:?}
+                  org.opencontainers.image.version: ${GITHUB_REF_NAME:?}
+          YAML
+
+      - name: Smoke test the login page before deployment
+        run: |
+          candidate=$(docker run --rm -d --pull never --network none "aitrading-frontend:$GITHUB_REF_NAME")
+          trap 'docker rm -f "$candidate" >/dev/null 2>&1 || true' EXIT
+          for attempt in {1..30}; do
+            if docker exec "$candidate" node -e '
+              fetch("http://127.0.0.1:3000/login", {redirect: "manual", signal: AbortSignal.timeout(3000)})
+                .then(response => process.exit(response.status === 200 ? 0 : 1))
+                .catch(() => process.exit(1))
+            '; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Login page did not become ready."
+          exit 1
+
+      - name: Deploy frontend and verify the API proxy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd -- "${AITRADING_STACK_DIR:-$HOME/aitrading/AITradingSystem}"
+          exec 9>.deploy.lock
+          flock -w 600 9
+
+          # Check GitHub again after the build in case a newer release was pushed.
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)
+          refs=$(GIT_AUTH_HEADER="Authorization: Basic $auth" git --config-env=http.extraHeader=GIT_AUTH_HEADER \
+            ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" 'refs/tags/v*')
+          unset GH_TOKEN auth
+          latest=$(awk '$2 ~ /^refs\/tags\/v[0-9]+\.[0-9]+\.[0-9]+$/ {print $2}' <<< "$refs" | sort -V | tail -n 1)
+          # Annotated tags have a separate ^{} entry pointing at the commit.
+          commit=$(awk -v ref="$GITHUB_REF" '
+            $2 == ref { tag = $1 }
+            $2 == ref "^{}" { peeled = $1 }
+            END { print peeled ? peeled : tag }
+          ' <<< "$refs")
+          if [[ "$latest" != "$GITHUB_REF" || "$commit" != "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" ]]; then
+            echo "Skipping $GITHUB_REF_NAME because it is no longer the latest matching release."
+            exit 0
+          fi
+
+          compose=(docker compose -p aitrading -f docker-compose.yml -f docker-compose.override.yml)
+          backend=$("${compose[@]}" port backend 8000)
+          curl -fsS --max-time 5 "http://$backend/health"
+          docker image tag "aitrading-frontend:$GITHUB_REF_NAME" aitrading-frontend:latest
+          "${compose[@]}" up -d --no-deps --no-build --pull never frontend
+          address=$("${compose[@]}" port frontend 3000)
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors --max-time 5 -o /dev/null "http://$address/login"
+          # The backend returns 401 for /me without a session.
+          status=$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' "http://$address/api/auth/me")
+          if [[ "$status" != 401 ]]; then
+            echo "Expected HTTP 401 from the API proxy, received $status."
+            exit 1
+          fi
+          echo "Frontend $GITHUB_REF_NAME ready at $GITHUB_SHA"

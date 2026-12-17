@@ -15,6 +15,8 @@ The documentation covers:
 - Dashboard and trading group walkthroughs
 - Developer integration guides for building custom triggers
 
+For tag-based releases on a VPS, follow the [self-hosted GitHub Actions deployment guide](deploy/README.md). It includes scripts for runner registration, PostgreSQL with pgvector, and deployment checks.
+
 ## ⚡ Quick Start
 
 Get the system running via Docker Compose in under 5 minutes.
