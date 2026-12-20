@@ -20,6 +20,22 @@ AITradingSystem offers **two flexible ways** to deploy and use a trading group, 
 
 ---
 
+## Configure an LLM profile
+
+1. Open **Basic Config → LLM Profiles → Add provider**. Choose a descriptive name such as `Research gateway`.
+2. Select **OpenAI compatible** for Chat Completions or **Anthropic Messages**. For FastAIGateway, choose the format you want the agent to send to the gateway.
+3. Enter the **Base URL** and the gateway or provider **API key**. Use an API base such as `https://gateway.example/v1`. Leave off the operation path such as `/models` or `/chat/completions`. A bare host defaults to `/v1`.
+4. Click **Save & sync**. Expand **Models** to filter the catalog or add an ID manually. Use the exact ID accepted by the gateway, including any namespace. **Sync models** adds new IDs and preserves existing assignments.
+5. In **Trading Groups → Members**, select the provider and model. Leave **Connection overrides** empty to inherit the profile. For a different base URL, enter a separate key if the endpoint requires one.
+
+The agent loads settings when it connects. Editing a profile sends a private update to connected groups and triggers. Leaving the key field empty when editing keeps the saved key. To change the base URL, replace the key or select **Remove saved key**.
+
+If discovery fails, the saved profile stays available. Check that the backend can reach the gateway and that its key can list models. For a private or HTTP gateway, add the exact origin to the backend's `LLM_ALLOWED_ORIGINS`, for example `http://fastgateway:8080`. The agent must also be able to reach this address. For providers without a model catalog, turn off **Sync models after saving**.
+
+Existing **LiteLLM by name** providers continue using the old environment defaults. Profiles with an explicit API format use only the keys assigned in the dashboard.
+
+---
+
 ## Creating a trading group
 
 1. Go to **Trading Groups**.

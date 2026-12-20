@@ -31,7 +31,7 @@ The trigger authenticates with a token, subscribes to the gateway, and sends `ev
 1. Go to **Triggers** in the sidebar.
 2. Click **Add Trigger**.
 3. Enter a name (e.g. `news_crypto_coindesk`). The name becomes the trigger's identity across the platform.
-4. Select the default provider and model for this trigger's LLM analysis.
+4. Select an [LLM profile](./trading-groups.md#configure-an-llm-profile) and a model. Leave the key and URL overrides empty to inherit the profile. You can also select the environment defaults.
 5. Save. The backend generates a unique **token** — copy it immediately.
 
 ---
