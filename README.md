@@ -46,6 +46,26 @@ docker compose up -d
 
 Navigate to `http://localhost:3333` and log in with the `admin` account.
 
+## Live system topology
+
+Sign in as admin and open **Topology** at `/topology` or follow the link from **Help**. The map refreshes every five seconds while visible. Use the list on small screens, search by name, symbol, role or model, and select any node to inspect details. **Graph** remains the shared research graph.
+
+| Indicator | Meaning |
+| --- | --- |
+| Connected / Offline | The backend has an authenticated event WebSocket for that analyzer (trigger) or trading group, or the socket is absent. Quiet workers stay online. |
+| Recent signal | The gateway accepted a signal or successfully wrote it to a group socket in the past ten seconds. Select an analyzer to see the recipients of its last signal. A successful write does not confirm a discussion or trade. |
+| Account binding | A group uses that Trade Ops account. The link survives a disconnect. An account may serve multiple symbols. Analysis-only groups have no execution account by design. |
+| Trading group | The symbol and interval describe the configured instrument. Trading groups also show leverage and the configured margin in USDT. Analysis-only groups omit execution settings. |
+| Trade Ops | Enabled and Disabled reflect account activation. Position mode is Hedge or One-way. Margin mode is Isolated or Cross. These are saved settings. The map makes no exchange requests. |
+| Experiences | This backend service shows its enable switch, profile, model and extraction schedule. Running means the schedule is active. Needs model means that extraction is waiting for a configured model. |
+| Stale | The last refresh failed. The view preserves the previous snapshot and retries automatically. |
+
+In **Experiences**, select a provider and model from **Basic Config → LLM Profiles**, use the On/Off switch and choose **Save changes**. The backend applies the settings immediately. When enabled without a model, agents can search saved experiences. Switching off pauses both agent search and automatic extraction while retaining the assignment, history and admin export. The first save with a shared model replaces any previous manual connection settings.
+
+**Upgrade** the backend and dashboard together. Run `alembic upgrade head` in the backend before starting it. The container already does this. Upgrade and restart the analyzer and trading group workers to display the applied analyzer models and latest member activity. Older workers still show connectivity and saved configuration. No token changes are needed.
+
+Total uptime sums observed connection intervals from this upgrade onward. It excludes offline gaps. A hard backend crash can lose the time since the latest successful 30-second checkpoint. The standard deployment uses one backend process for the event router and live presence.
+
 ## Analysis groups and the shared graph
 
 Upgrade the backend, dashboard and both harnesses together. Run `alembic upgrade head` in the backend environment before starting the upgraded services.
