@@ -4,11 +4,13 @@
 
 ### Phạm vi đã triển khai
 
-Trong **Config → Agents**, chọn một role để chỉnh prompt, công cụ và skill mặc định. Nút **Skill library** mở ngăn soạn thảo, nhập và xuất Markdown, phát hành, khôi phục phiên bản và theo dõi đồng bộ. Chọn **Select skill** rồi **Save role** để gán. Mở member trong cùng màn hình hoặc tại **Groups → Members** để chọn model, thay prompt, kế thừa, thêm, loại trừ hoặc tắt toàn bộ skill cho riêng member đó. **Topology** hiển thị phiên bản cấu hình của nhóm mà agent đã áp dụng. Số này khác với phiên bản của từng tài liệu trong discussion.
+**Config → Skills** là kho skill dùng chung. Tại đây quản trị viên soạn thảo, nhập và xuất Markdown, phát hành, khôi phục phiên bản và theo dõi đồng bộ. Mỗi agent được cấu hình riêng tại **Groups → Agents** với model, system prompt, tool và skill của chính nó. Prompt có thể tự viết hoặc bắt đầu từ mẫu. Quyền sửa graph là tool **Update graph** trong danh sách tool. Role chỉ còn là mã và tên, không mang cấu hình mặc định.
 
-Phần còn lại ghi lại thiết kế ban đầu. Bản triển khai giữ `BotRole.skills` với tên bất biến và lưu ngoại lệ trên member để tương thích cấu hình cũ. Mỗi bản phát hành được định danh bằng UUID của skill và số phiên bản. Agent chỉ giữ bản đã kiểm tra trong RAM. API dùng `POST /api/skills/{id}/toggle` để tạm dừng hoặc bật lại, `POST /api/skills/sync/{group_id}` để yêu cầu đối soát. Các thay đổi nội dung dùng `If-Match`. Danh sách tool vẫn được cấu hình riêng theo role.
+Khi lưu một agent, backend đẩy cấu hình mới tới nhóm đang kết nối. Agent áp dụng từ discussion kế tiếp. Gỡ skill dừng discussion đang chạy, còn tắt **Update graph** bị chặn ngay ở server. Nhóm offline nhận cấu hình mới nhất khi kết nối lại. **Groups → Agents** và **Topology** hiển thị trạng thái đồng bộ mà agent báo về.
 
-Khi nâng cấp, chạy migration `20261231_skill_library`, cập nhật Dashboard và khởi động lại agent với backend mới. Kiểm tra các tên cũ bị đánh dấu thiếu trong Config → Agents và nhập thủ công những tài liệu riêng. Chỉ thay đổi phân quyền sau khi agent đã báo đồng bộ. Các bước thử nghiệm đã chạy trên PostgreSQL tạm và nhóm Analysis cục bộ.
+Phần còn lại ghi lại thiết kế ban đầu, trong đó skill được kế thừa từ role. Bản triển khai lưu thẳng danh sách trên member qua `trading_group_members.skills` và `tools`, không còn quy tắc kế thừa, bổ sung hoặc loại trừ. Mỗi bản phát hành được định danh bằng UUID của skill và số phiên bản. Agent chỉ giữ bản đã kiểm tra trong RAM. API dùng `POST /api/skills/{id}/toggle` để tạm dừng hoặc bật lại, `POST /api/skills/sync/{group_id}` để yêu cầu đối soát. Các thay đổi nội dung dùng `If-Match`.
+
+Khi nâng cấp, chạy `alembic upgrade head`, cập nhật Dashboard và khởi động lại agent với backend mới. Migration `20261231_agent_config` chép cấu hình đang có hiệu lực vào từng agent nên hành vi không đổi. Kiểm tra các tên skill bị đánh dấu thiếu trong biểu mẫu agent và nhập thủ công những tài liệu riêng. Chỉ thay đổi phân quyền sau khi agent đã báo đồng bộ.
 
 ## 1. Quyết định chính
 
