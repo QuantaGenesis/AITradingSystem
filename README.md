@@ -60,7 +60,7 @@ Sign in as admin and open **Topology** at `/topology` or follow the link from **
 | Experiences | This backend service shows its enable switch, profile, model and extraction schedule. Running means the schedule is active. Needs model means that extraction is waiting for a configured model. |
 | Stale | The last refresh failed. The view preserves the previous snapshot and retries automatically. |
 
-In **Experiences**, select a provider and model from **Basic Config → LLM Profiles**, use the On/Off switch and choose **Save changes**. The backend applies the settings immediately. When enabled without a model, agents can search saved experiences. Switching off pauses both agent search and automatic extraction while retaining the assignment, history and admin export. The first save with a shared model replaces any previous manual connection settings.
+In **Experiences**, select a provider and model from **Config → LLM profiles**, use the On/Off switch and choose **Save changes**. The backend applies the settings immediately. When enabled without a model, agents can search saved experiences. Switching off pauses both agent search and automatic extraction while retaining the assignment, history and admin export. The first save with a shared model replaces any previous manual connection settings.
 
 **Upgrade** the backend and dashboard together. Run `alembic upgrade head` in the backend before starting it. The container already does this. Upgrade and restart the analyzer and trading group workers to display the applied analyzer models and latest member activity. Older workers still show connectivity and saved configuration. No token changes are needed.
 
@@ -70,11 +70,17 @@ Total uptime sums observed connection intervals from this upgrade onward. It exc
 
 Upgrade the backend, dashboard and both harnesses together. Run `alembic upgrade head` in the backend environment before starting the upgraded services.
 
-1. In **Basic Config → Bot Roles**, choose analysis tools and installed skills for each role. Grant graph editing to the roles that maintain findings and relationships.
+1. In **Config → Agents**, choose a role and edit its default prompt, analysis tools and skills. Use **Skill library** to create or import Markdown, save a draft and publish it. Select the skill and save the role. Open a group member here or under **Groups → Members** to configure overrides. Grant graph editing to the roles that maintain findings and relationships.
 2. In **Trading Groups**, select **Analysis only**, choose the market, symbol and interval, then assign members. Connect the agent-tradinggroup harness using the group's token.
 3. In **Triggers**, enable graph access for the analyzer and connect it with that trigger's token. News signals start group discussions.
-4. Add instruments in **Basic Config → Symbols**. Each symbol gets one asset in **Graph**. Removing a symbol removes its asset and incident relationships. Other nodes and their relationships stay available for research.
+4. Add instruments in **Config → Markets & data → Symbols**. Each symbol gets one asset in **Graph**. Removing a symbol removes its asset and incident relationships. Other nodes and their relationships stay available for research.
 5. Open **Graph** to inspect events, assets, factors and their directed relationships. A relationship can include evidence and a signed impact weight. Each change records its author. If another writer has updated the graph, reopen the item at the latest revision before saving.
+
+## Skill library rollout
+
+Upgrade the backend database, Dashboard and group agents together. The migration imports the two bundled skills. Import custom local Markdown files under their original names and check each agent's applied revision in Topology before changing assignments. The agent needs HTTP access to `/api/agent/skills/` on the same host as its WebSocket connection. Test the rollout with an analysis group first.
+
+Publishing takes effect between discussions. Pausing revokes access while preserving assignments. Deleting also removes assignments. Restoring creates an unassigned draft. Agents reconcile on reconnect, and the backend rejects executable decisions made before a revocation.
 
 ## 🧱 Architecture
 
