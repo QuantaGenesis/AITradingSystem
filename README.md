@@ -78,7 +78,7 @@ Upgrade the backend, dashboard and both harnesses together. Run `alembic upgrade
 
 ## Skill library rollout
 
-Upgrade the backend database, Dashboard and group agents together. The migration imports the two bundled skills. Import custom local Markdown files under their original names and check each agent's applied revision in Topology before changing assignments. The agent needs HTTP access to `/api/agent/skills/` on the same host as its WebSocket connection. Test the rollout with an analysis group first.
+Upgrade the backend database, Dashboard and group agents together. The migration imports the two bundled skills. Import custom local Markdown files under their original names and check each agent's applied revision in Topology before changing assignments. The agent needs HTTP access to `/api/agent/` on the same host as its WebSocket connection. Test the rollout with an analysis group first.
 
 Publishing takes effect between discussions. Pausing revokes access while preserving assignments. Deleting also removes assignments. Restoring creates an unassigned draft. Agents reconcile on reconnect, and the backend rejects executable decisions made before a revocation.
 

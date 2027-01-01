@@ -58,8 +58,18 @@ The gateway forwards signals whose `targets` include your group name.
   "trace": {
     "correlation_id": "signal-run-id"
   },
-  "open_positions": []
+  "open_positions": [
+    {"symbol": "BTCUSDT", "side": "buy", "size": 0.01, "entry_price": 61500.0, "unrealized_pnl": 5.0}
+  ]
 }
+```
+
+A `size` of 0 means the entry order has not filled yet. The gateway leaves `open_positions` out when it cannot read them, so a missing list does not mean there are no positions.
+
+A signal can wait while your group handles an earlier one. Read the list again before you start on it:
+
+```bash
+curl -H "Authorization: Bearer <YOUR_TOKEN>" http://localhost:8000/api/agent/positions
 ```
 
 ## Sending Trade Decisions
@@ -121,6 +131,8 @@ Important rules:
 ```
 
 The backend persists `TRADING_GROUP_DISCUSSION_LOG` details to the `trading_group_discussions` table.
+
+Work done after the decision, such as graph edits, goes in a second log with the code `TRADING_GROUP_DISCUSSION_REVIEW`. Its `detail` holds `group_id`, `decision_id`, `correlation_id` and `member_opinions`. The backend adds these opinions to the stored discussion.
 
 ## Minimal Python Sender
 

@@ -34,7 +34,7 @@ A trade account must be **bound** to a specific trading group before execution c
 4. Click **Bind**.
 
 :::note
-You can only bind one trade account to a group at a time. Unbind first before switching to a different account.
+You can only bind one trade account to a group at a time. Close the group's open positions and pending orders before you unbind it or switch to a different account.
 :::
 
 ---
