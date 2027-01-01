@@ -81,9 +81,9 @@ Log in with:
 
 Follow these steps in the dashboard to complete your first end-to-end run:
 
-1. **Basic Config** — add at least one market (e.g. `crypto`), symbol (`BTCUSDT`), interval (`15m`), provider, and role.
+1. **Config** — add at least one market (e.g. `crypto`), symbol (`BTCUSDT`) and interval (`15m`), then an LLM provider.
 2. **Triggers** — create a trigger instance and confirm it shows as **online**.
-3. **Trading Groups** — create a group for your symbol, add members (at least one `group_leader`).
+3. **Trading Groups** — create a group for your symbol, add agents (at least one `group_leader`).
 4. **Trade Ops** — create a trade account and bind it to your group.
 5. **Test Event** — send a test event from the Trading Groups page and watch the discussion + decision flow in real time.
 6. **Monitor** — review orders, stats, and system logs in Trade Ops.
@@ -94,5 +94,5 @@ Follow these steps in the dashboard to complete your first end-to-end run:
 
 - 📋 [Docker Compose Setup](./installation/docker) — docker configuration and production hardening
 - 💻 [Manual Installation (Bare-metal)](./installation/manual) — step-by-step setup using Python, uv, and pnpm
-- ⚙️ [Configuration](./configuration/basic-config) — markets, symbols, providers, roles explained
+- ⚙️ [Configuration](./configuration/basic-config) — markets, symbols, LLM profiles and skills explained
 - 🔌 [Build a Trigger](/dev-guide/integration/trigger) — add your own signal source

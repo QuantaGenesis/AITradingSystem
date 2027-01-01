@@ -119,7 +119,7 @@ PostgreSQL has no published host port. Another PostgreSQL instance can continue 
 
 ### Protect the configuration
 
-The installer creates `.env` with mode `600` and random `POSTGRES_PASSWORD`, `AUTH_SECRET`, and `ADMIN_PASSWORD` values. Save a protected copy in your backup system. Retrieve the initial credentials from the file in a private editor on the VPS. Never paste the file, the runner token, or expanded Compose configuration into an issue or CI log.
+The installer creates `.env` with mode `600` and random `POSTGRES_PASSWORD`, `AUTH_SECRET`, and `ADMIN_PASSWORD` values. Save a protected copy in your backup system, apart from the database backups: `AUTH_SECRET` unlocks the saved exchange and LLM keys, and without it they have to be entered again. Retrieve the initial credentials from the file in a private editor on the VPS. Never paste the file, the runner token, or expanded Compose configuration into an issue or CI log.
 
 ```bash
 STACK_DIR="${AITRADING_STACK_DIR:-$HOME/aitrading/AITradingSystem}"

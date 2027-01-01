@@ -22,11 +22,11 @@ AITradingSystem offers **two flexible ways** to deploy and use a trading group, 
 
 ## Configure an LLM profile
 
-1. Open **Basic Config → LLM Profiles → Add provider**. Choose a descriptive name such as `Research gateway`.
+1. Open **Config → LLM profiles → Add provider**. Choose a descriptive name such as `Research gateway`.
 2. Select **OpenAI compatible** for Chat Completions or **Anthropic Messages**. For FastAIGateway, choose the format you want the agent to send to the gateway.
 3. Enter the **Base URL** and the gateway or provider **API key**. Use an API base such as `https://gateway.example/v1`. Leave off the operation path such as `/models` or `/chat/completions`. A bare host defaults to `/v1`.
 4. Click **Save & sync**. Expand **Models** to filter the catalog or add an ID manually. Use the exact ID accepted by the gateway, including any namespace. **Sync models** adds new IDs and preserves existing assignments.
-5. In **Trading Groups → Members**, select the provider and model. Leave **Connection overrides** empty to inherit the profile. For a different base URL, enter a separate key if the endpoint requires one.
+5. In **Groups → Agents**, select the provider and model. Leave **Connection overrides** empty to inherit the profile. For a different base URL, enter a separate key if the endpoint requires one.
 
 The agent loads settings when it connects. Editing a profile sends a private update to connected groups and triggers. Leaving the key field empty when editing keeps the saved key. To change the base URL, replace the key or select **Remove saved key**.
 
@@ -47,13 +47,13 @@ Existing **LiteLLM by name** providers continue using the old environment defaul
    - **Margin (USDT)** — default capital per trade
    - **Position Mode** — `oneway` or `hedge`
 3. Under the **Trade Account** section of the group settings, select the configured exchange account from the dropdown list and click **Bind**.
-4. Add **members** and select a role, provider and model. The form shows the role's default prompt.
-5. Ensure at least one member has the `group_leader` role.
+4. Open **Agents** and add each agent with its role, provider, model, system prompt, tools and skills.
+5. Ensure one agent has the `group_leader` role.
 6. Save and copy the auto-generated **token** immediately.
 
 ---
 
-## Members and roles
+## Agents and roles
 
 | Role | Purpose |
 |---|---|
@@ -63,9 +63,9 @@ Existing **LiteLLM by name** providers continue using the old environment defaul
 | `risk_analyst` | Evaluates risk-reward, leverage, and position sizing |
 | `experience_retriever` | Retrieves relevant past trade lessons (future capability) |
 
-Each member can use a different LLM provider and model. The group leader typically uses your most capable model.
+Each agent can use a different LLM provider and model. The group leader typically uses your most capable model.
 
-In **Members**, select **Customize for this group** when adding or editing a member to edit a copy of the role prompt. Save the member to apply this version to that member alone. Clear the checkbox and save to follow the role default again. Tool, skill and graph permissions come from the assigned role.
+Each agent has its own **system prompt**, **tools** and **skills**. Set them in **Groups → Agents** when you add or edit the agent. Write the prompt yourself or start from a template. Turn on the **Update graph** tool for agents that may change the graph. A role is only a name and a code, so changing one agent never affects another. Saved changes reach a connected group automatically and apply from the next discussion.
 
 ---
 

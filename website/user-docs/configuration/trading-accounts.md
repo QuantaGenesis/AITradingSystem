@@ -52,4 +52,4 @@ If you need to remove an account that has no order history, unbind it from all g
 
 ## Security note
 
-Exchange API keys are stored encrypted in the database. Use **API keys with minimal permissions** — enable only futures trading (not withdrawals). Create a dedicated sub-account on the exchange for AITradingSystem if possible.
+Exchange API keys are stored encrypted in the database. They can only be unlocked with the `AUTH_SECRET` of the backend, so [back it up](../installation/environment). Use **API keys with minimal permissions** — enable only futures trading (not withdrawals). Create a dedicated sub-account on the exchange for AITradingSystem if possible.

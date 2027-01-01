@@ -100,7 +100,13 @@ if [ "$COMMAND" = "setup" ]; then
     prompt_with_default "Enter Experience Extraction Interval (seconds)" "300" EXPERIENCE_EXTRACTION_INTERVAL_S
     prompt_with_default "Enter Experience LLM Model" "" EXPERIENCE_LLM_MODEL
 
-    prompt_secret "AUTH_SECRET (JWT signing key)" AUTH_SECRET
+    # The saved API keys are encrypted with this value. A new one would lock them.
+    AUTH_SECRET=$(sed -n 's/^AUTH_SECRET=//p' .env 2>/dev/null | tail -n 1)
+    if [ -n "$AUTH_SECRET" ]; then
+        echo "Keeping the AUTH_SECRET of the existing .env."
+    else
+        prompt_secret "AUTH_SECRET (signs logins and encrypts saved API keys)" AUTH_SECRET
+    fi
 
     # DIRECT SETUP
     if [ "$INSTALL_MODE" = "1" ]; then

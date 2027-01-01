@@ -6,13 +6,15 @@ sidebar_position: 1
 
 # Basic Configuration
 
-Before creating triggers or trading groups, you need to populate the system's **lookup dictionaries** via the **Basic Config** page in the admin dashboard.
+Before creating triggers or trading groups, fill in the **Config** page of the dashboard. Its tabs follow the recommended order: **Markets & data**, **LLM profiles**, **Decision models**, **Skills**.
 
-These dictionaries define the vocabulary the rest of the system uses.
+Agents are configured inside each trading group, under **Groups → Agents**. Config holds only what several groups and triggers share.
 
 ---
 
-## Markets
+## Markets & data
+
+### Markets
 
 A **market** defines the broad asset class. Examples:
 
@@ -22,51 +24,37 @@ A **market** defines the broad asset class. Examples:
 | `forex` | Foreign exchange (OANDA, etc.) |
 | `stocks` | Equity markets |
 
----
-
-## Symbols
+### Symbols
 
 A **symbol** is a specific tradeable instrument within a market. Examples: `BTCUSDT`, `ETHUSDT`, `EURUSD`.
 
----
-
-## Intervals
+### Intervals
 
 An **interval** sets the primary timeframe for the trading group's analysis. Examples: `1m`, `5m`, `15m`, `1h`, `4h`, `1d`.
 
 ---
 
-## Providers
+## LLM profiles
 
-A **provider** is an LLM API integration. You configure the provider name and the API key. Members of trading groups reference a provider + model combination.
-
-Model requests use LiteLLM. Enter the provider identifier (for example, `openrouter`) and its model ID. Set an API base when using a custom endpoint.
+An **LLM profile** is a connection to an LLM provider: its API format, base URL, key and models. Each agent selects a provider and a model from this list. See [Configure an LLM profile](../user-guide/trading-groups#configure-an-llm-profile) for the steps.
 
 ---
 
-## Roles
+## Decision models
 
-**Roles** define the function of each AI member inside a trading group.
+**Optional.** A decision model answers short market reads for a trading group and evaluates news for a trigger. Add the provider here, then select the model in **Groups → Overview** or **Triggers**.
 
-In **Bot Roles**, edit **Default prompt** and save the role policy. Members that inherit this role receive the updated prompt for their next discussion. Clear the field and save to restore the built-in prompt. New custom roles also receive an editable starting prompt.
+---
 
-| Role Code | Function |
-|---|---|
-| `group_leader` | Synthesizes opinions, makes the final BUY/SELL/NO_TRADE decision. **At least one required.** |
-| `technical_analyst` | Analyzes price action, chart patterns, and indicators |
-| `news_analyst` | Interprets news events and macro impact |
-| `risk_analyst` | Evaluates position sizing, risk/reward, and exposure |
-| `experience_retriever` | Surfaces relevant past trade lessons (future capability) |
+## Skills
 
-:::important
-Every trading group **must** have at least one member with the `group_leader` role. The service will refuse to process events if no leader is found in the group configuration.
-:::
+**Optional.** A **skill** is a shared Markdown instruction that several agents can use. Create or import it, save a draft and publish it. Only published skills can be assigned to an agent.
 
 ---
 
 ## Recommended setup order
 
-1. Add markets → Add symbols → Add intervals
-2. Add at least one provider (you'll need an API key)
-3. Add roles (`group_leader` is the minimum)
-4. Proceed to create Triggers and Trading Groups
+1. In **Markets & data**, add markets, symbols and intervals.
+2. In **LLM profiles**, add at least one provider. You need its API key.
+3. Add decision models and skills if you want to use them.
+4. Create triggers and trading groups. Every trading group needs a `group_leader` agent. See [Agents and roles](../user-guide/trading-groups#agents-and-roles).

@@ -42,6 +42,15 @@ Generate a proper secret and update your `.env`:
 python3 -c "import secrets; print(secrets.token_hex(32))"
 ```
 
+Do this only on a new installation. If the backend already ran with another `AUTH_SECRET`, restore that value: it also encrypts the saved API keys.
+
+## "Cannot unlock ... key. Restore AUTH_SECRET or replace the key."
+
+`AUTH_SECRET` differs from the one that the key was saved with. Until this is fixed, open trades are not synced, and agents and triggers with a saved key cannot connect.
+
+- **You still have the old value**: put it back into `.env` and restart the backend.
+- **The old value is lost**: enter the keys again in **Trade Ops → Trading Accounts**, **Config → LLM profiles** and **Decision models**, and for every agent and trigger that has its own key. For an exchange account, enter the key, the secret and the passphrase (OKX) in one step, without other changes. Use keys of the same exchange account if it still has open trades.
+
 ## Two triggers with the same token
 
 Only **one active WebSocket session** is allowed per token. If a second instance tries to connect, it will be rejected with code `1008`. Check for accidentally duplicated `.env` files across trigger instances.

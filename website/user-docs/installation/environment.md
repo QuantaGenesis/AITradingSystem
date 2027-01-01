@@ -15,7 +15,7 @@ These variables have no fallback and will cause the server to refuse to start if
 | Variable | Description |
 |---|---|
 | `POSTGRES_PASSWORD` | Password for the PostgreSQL `postgres` user. Use a strong random string. |
-| `AUTH_SECRET` | HMAC secret used to sign admin access tokens. Must be ≥ 32 characters and not a known placeholder. Generate with: `python3 -c "import secrets; print(secrets.token_hex(32))"` |
+| `AUTH_SECRET` | Signs admin access tokens and encrypts the saved exchange and LLM API keys. Keep it unchanged and back it up separately from the database. Must be ≥ 32 characters and not a known placeholder. Generate with: `python3 -c "import secrets; print(secrets.token_hex(32))"` |
 | `ADMIN_PASSWORD` | Password for the built-in admin account. |
 
 :::danger Never use placeholder values in production
