@@ -35,7 +35,7 @@ The platform is designed around **extreme modularity and custom integration**:
 
 ### Execution Service
 - An internal backend module that places orders based on decisions received from trading groups.
-- Connects to exchange APIs (Binance, OANDA) via adapters.
+- Connects to exchange APIs (Binance, BingX, Bybit, MEXC, OKX) via adapters.
 - Performs polling to synchronize order and position state.
 
 ---

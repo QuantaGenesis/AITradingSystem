@@ -13,7 +13,7 @@ The Execution Engine is the backend module responsible for translating trading g
 The engine uses an adapter pattern to support multiple exchanges:
 
 - **Execution Gateway Interface**: Defines abstract methods for `create_market_order`, `create_limit_order`, `fetch_positions`, etc.
-- **Concrete Adapters**: `BinanceGateway`, `OandaGateway`, etc.
+- **Concrete Adapters**: `Binance`, `BingX`, `Bybit`, `MEXC` and `OKX` in `app/exchanges`.
 
 ## The Execution Flow
 

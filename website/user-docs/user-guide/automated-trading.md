@@ -38,9 +38,9 @@ First, add your exchange API credentials to the system. This allows the executio
 1. Navigate to **Trade Ops** in the sidebar.
 2. Under the **Add Account / Edit Account** form, enter:
    - **Account Name**: A unique identifier (e.g. `bybit_btc_live`).
-   - **Exchange**: Choose from **binance**, **okx**, or **bybit**.
+   - **Exchange**: Choose **Binance**, **BingX**, **Bybit**, **MEXC** or **OKX**.
    - **API Key** / **API Secret**: Credentials from your exchange account.
-   - **Passphrase**: Required if you selected **okx**.
+   - **Passphrase**: Required if you selected **OKX**.
 3. Toggle the switches for your preferred mode:
    - **Active**: Check to enable the account.
    - **Simulated**: If enabled, the system logs trades internally and runs them offline without hitting the exchange API. Disable for real/sandbox API execution.
@@ -61,7 +61,7 @@ Next, set up the AI agent team responsible for deciding trades for your target s
 1. Go to **Trading Groups** in the sidebar.
 2. Click **Add Group** and specify your parameters:
    - **Group Name**: e.g., `btc_trend_followers`.
-   - **Market**: `crypto`.
+   - **Exchange**: The exchange of the account from Step 1.
    - **Symbol**: e.g., `BTCUSDT`.
    - **Interval**: e.g., `15m`.
    - **Leverage**: Multiplier (e.g. `5` for 5x leverage).

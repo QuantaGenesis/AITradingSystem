@@ -34,7 +34,7 @@ It is built around four core ideas:
 
 - 🐳 **One-command Docker Compose deployment** — database, backend API, and frontend dashboard in a single stack.
 - 📡 **WebSocket event gateway** — the backbone that connects all components with authentication and routing built in.
-- 🧑‍💼 **Admin dashboard** — configure everything via a web UI: markets, symbols, triggers, trading groups, trade accounts.
+- 🧑‍💼 **Admin dashboard** — configure everything via a web UI: symbols, intervals, triggers, trading groups, trade accounts.
 - 📊 **Execution monitoring** — live order/position tracking with PnL and discussion logs.
 - 🔒 **Security hardened** — single-session token enforcement, role-scoped permissions, startup secret guard, security headers.
 

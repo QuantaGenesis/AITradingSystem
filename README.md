@@ -71,9 +71,9 @@ Total uptime sums observed connection intervals from this upgrade onward. It exc
 Upgrade the backend, dashboard and both harnesses together. Run `alembic upgrade head` in the backend environment before starting the upgraded services.
 
 1. In **Config → Skills**, create or import shared Markdown instructions, save a draft and publish it. Skills are optional.
-2. In **Groups**, select **Analysis only**, choose the market, symbol and interval, then create the group. Open **Agents** and add each agent with its role, model, system prompt, tools and skills. Start the prompt from a template or write your own. Turn on the **Update graph** tool for agents that maintain findings and relationships. Connect the agent-tradinggroup harness using the group's token. Saved changes reach a connected group automatically and apply from the next discussion.
+2. In **Groups**, select **Analysis only**, choose the exchange, symbol and interval, then create the group. Open **Agents** and add each agent with its role, model, system prompt, tools and skills. Start the prompt from a template or write your own. Turn on the **Update graph** tool for agents that maintain findings and relationships. Connect the agent-tradinggroup harness using the group's token. Saved changes reach a connected group automatically and apply from the next discussion.
 3. In **Triggers**, enable graph access for the analyzer and connect it with that trigger's token. News signals start group discussions.
-4. Add instruments in **Config → Markets & data → Symbols**. Each symbol gets one asset in **Graph**. Removing a symbol removes its asset and incident relationships. Other nodes and their relationships stay available for research.
+4. Add instruments in **Config → Symbols & intervals**. Each symbol gets one asset in **Graph**. Removing a symbol removes its asset and incident relationships. Other nodes and their relationships stay available for research.
 5. Open **Graph** to inspect events, assets, factors and their directed relationships. A relationship can include evidence and a signed impact weight. Each change records its author. If another writer has updated the graph, reopen the item at the latest revision before saving.
 
 ## Skill library rollout
@@ -89,7 +89,7 @@ The platform runs as a set of independent standalone services connected to a cen
 - **Orchestrator Backend**: Validates, persists, and routes events.
 - **Trigger Services**: Monitor external data (news, market, social) and publish signals.
 - **Trading Group Services**: Run a multi-agent AI discussion on incoming signals and send trade decisions.
-- **Execution Engine**: Translates decisions into real orders on Binance or OANDA.
+- **Execution Engine**: Translates decisions into real orders on Binance, BingX, Bybit, MEXC or OKX.
 
 ## 📄 License
 

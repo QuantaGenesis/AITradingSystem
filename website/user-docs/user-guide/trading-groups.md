@@ -40,13 +40,13 @@ Existing **LiteLLM by name** providers continue using the old environment defaul
 
 1. Go to **Trading Groups**.
 2. Click **Add Group** and fill in:
-   - **Market** — e.g. `crypto`
+   - **Exchange** — one of the supported exchanges. Agents read prices from it
    - **Symbol** — e.g. `BTCUSDT`
    - **Interval** — e.g. `15m`
    - **Leverage** — multiplier applied to the group's margin
    - **Margin (USDT)** — default capital per trade
    - **Position Mode** — `oneway` or `hedge`
-3. Under the **Trade Account** section of the group settings, select the configured exchange account from the dropdown list and click **Bind**.
+3. Under the **Trade Account** section of the group settings, select an account from the list and click **Bind**. Only accounts on the exchange of the group are listed.
 4. Open **Agents** and add each agent with its role, provider, model, system prompt, tools and skills.
 5. Ensure one agent has the `group_leader` role.
 6. Save and copy the auto-generated **token** immediately.
@@ -77,7 +77,7 @@ When a trigger event arrives:
 Receive event
      │
      ▼
-Fetch market data (OHLCV snapshot from Binance)
+Fetch market data (candles from the exchange of the group)
      │
      ▼
 All non-leader members analyze in parallel (LLM calls)

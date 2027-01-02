@@ -49,7 +49,8 @@ Event frames also include `category`:
   "config": {
     "group_id": "uuid",
     "group_name": "trade_crypto_btcusdt_15m",
-    "market": "crypto",
+    "exchange": "bybit",
+    "market_type": "crypto",
     "symbol": "BTCUSDT",
     "interval": "15m",
     "members": []

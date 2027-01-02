@@ -106,13 +106,17 @@ except Exception as e:
 Once your adapter is written (e.g., in `app/exchanges/my_exchange.py`), register it with the core factory:
 
 1. Import your class inside [app/exchanges/\_\_init\_\_.py](file:///home/x/AITradingSystem/AITradingSystem-backend/app/exchanges/__init__.py).
-2. Call `ExchangeFactory.register_manager()` to bind it to a identifier.
+2. Call `ExchangeFactory.register_manager()` to bind it to an identifier and a display name.
 
 ```python
 # In app/exchanges/__init__.py
 from .my_exchange import MyExchange
 
-ExchangeFactory.register_manager("my_exchange_id", MyExchange)
+ExchangeFactory.register_manager("my_exchange_id", MyExchange, label="My Exchange")
 ```
 
-Once registered, any Trade Account created in the UI dashboard with the exchange name `my_exchange_id` will automatically load your custom adapter class for placing orders and syncing positions.
+Registered exchanges are the only ones a trade account or a trading group can use. The dashboard reads them from `GET /api/config/exchanges`, so the new exchange appears in both forms without a frontend change. Accounts on it load your adapter for placing orders and syncing positions.
+
+Agents read candles through their own clients, currently for Binance, Bybit and OKX. On any other exchange `get_market_data` returns no candles until a client is added to `vendor/` in the agent repository.
+
+Pass `market_type` if the exchange does not trade crypto. The default is `"crypto"`.
