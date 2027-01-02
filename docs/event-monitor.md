@@ -111,7 +111,7 @@ Vì sao gắn với discussion mà không gắn với nhóm: mỗi event chờ t
 Event kết thúc sớm khi:
 
 - Nhóm **mở vị thế**. Event chỉ chờ giá bị hủy, vì kế hoạch vào lệnh đó không còn áp dụng. Event có chờ tin vẫn giữ phần tin, vì tin có thể làm đổi cách xử lý vị thế.
-- Agent chọn hủy bằng `cancel_monitors`.
+- Agent chọn hủy bằng `cancel_monitors`. Nếu agent muốn thay event cũ mà event mới bị từ chối thì event cũ vẫn giữ nguyên.
 - Nhóm bị tắt, bị xóa hoặc đổi sàn.
 - Quản trị viên bấm **Stop waiting**.
 - Giá chạm điều kiện không có `plan`. Nhóm không bị đánh thức, nhưng thấy kết quả ở lần thảo luận sau.
