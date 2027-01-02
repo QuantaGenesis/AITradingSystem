@@ -76,7 +76,7 @@ flowchart LR
 ```
 
 - **Price conditions** are checked by the market monitor, a background service in the backend. It follows the 1m candles of every symbol that an online group trades or an open monitor needs, over the public WebSocket of Bybit, OKX or Binance. It checks closed candles only, and it reads missed candles over REST after a reconnect.
-- **News conditions** are checked by the analyzers before their normal filter. Two model calls decide: one compares new articles with the open conditions, and one reads the matching article again in full.
+- **News conditions** are checked by the analyzers before they pick articles for a signal. Two model calls decide: one compares new articles with the open conditions, and one reads the matching article again in full.
 - **Ownership**: a discussion has at most one open monitor, and a group at most three. A discussion waits at most twice.
 - **Once only**: every change of state requires the monitor to be still `waiting`, so a price and an article that arrive together wake the group once.
 - **Delivery**: the alert carries IDs only. The group claims it over REST when it is ready to continue. The backend sends it again after a reconnect, and after 15 minutes without an answer.

@@ -106,7 +106,7 @@ Now deploy the physical trigger service that listens to market sources, processe
 3. Open `.env` in a text editor and populate the following keys:
    - **`EVENT_WS_TRIGGER_TOKEN`**: Paste the **Trigger Token** copied in Step 3.
    - **`EVENT_WS_URL`**: Set to the central backend event gateway, usually `ws://localhost:8000/ws/events`.
-   - Configure your news providers (e.g. `NEWS_PROVIDERS=["alpaca"]` or `["coindesk"]`) and their respective API keys if necessary.
+   - Keep `NEWS_PROVIDERS=["rss"]` for the built-in news feeds, which need no key. See [how the news analyzer works](./triggers.md#how-the-news-analyzer-works) for other sources.
    - Set `LITELLM_API_KEYS` and the analysis and parsing models (`LITELLM_MODEL_ANALYZE` and `LITELLM_MODEL_PARSE`), or supply the model and keys in the trigger settings.
 4. Sync dependencies and run the service:
    ```bash

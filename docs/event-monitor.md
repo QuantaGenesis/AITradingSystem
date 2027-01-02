@@ -234,7 +234,7 @@ Module riêng `app/services/market_monitor/`, chạy như một tác vụ nền 
 
 Ba đặc điểm của analyzer buộc phải đặt bước khớp tin **trước** luồng phân tích:
 
-1. Mỗi lượt quét chỉ phân tích tối đa 3 bài (`PROVIDER_NEWS_LIMIT=3`). Bài đang được chờ có thể nằm ngoài 3 bài đó.
+1. Mỗi lượt chỉ phân tích vài bài có tác động lớn nhất (`NEWS_MIN_IMPACT`, `NEWS_ANALYZED_PER_ROUND`). Bài đang được chờ có thể không nằm trong số đó.
 2. Bộ lọc bỏ các bài "chuyện đã xảy ra". Nhưng kết quả mà nhóm chờ lại thường là chuyện vừa xảy ra. Trong phép thử, biên bản họp của Fed và số liệu dòng tiền ETF đều bị bỏ.
 3. Tín hiệu được gửi cho các nhóm online theo symbol, không theo câu hỏi của từng nhóm.
 
@@ -263,7 +263,7 @@ Luồng mới trong mỗi lượt quét:
 - **Danh sách điều kiện** được backend gửi khi analyzer kết nối và mỗi khi thay đổi, cùng kênh với danh sách nhóm hiện nay. Chỉ gửi ID, câu mô tả và thời gian, không gửi kế hoạch giao dịch.
 - **Nội dung bài là dữ liệu, không phải mệnh lệnh.** Một bài giả chỉ có thể đánh thức nhóm, còn quyết định vẫn qua mọi bước kiểm tra lệnh.
 
-**Giới hạn cần biết**: ba nguồn tin kiểu quét có chu kỳ 15 phút, nên tin có thể đến muộn tới 15 phút cộng thời gian xử lý. Muốn nhanh hơn thì dùng Alpaca (đẩy tức thời) hoặc rút ngắn chu kỳ nếu gói API cho phép. CoinDesk trả lỗi 401 khi không có API key.
+**Giới hạn cần biết**: nguồn RSS được hỏi 3 phút một lần, nên tin có thể đến muộn tới 3 phút cộng thời gian xử lý. Muốn nhanh hơn thì thêm Alpaca (đẩy tức thời).
 
 Nếu không có analyzer nào online hỗ trợ tính năng này, backend báo cho agent và tool từ chối loại `news`. Nhờ vậy agent không chờ một thứ không ai theo dõi.
 

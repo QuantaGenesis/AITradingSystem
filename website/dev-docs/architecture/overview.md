@@ -26,7 +26,7 @@ The platform is designed around **extreme modularity and custom integration**:
 
 ### Trigger Services
 - Standalone processes that monitor external data sources.
-- The news analyzer uses LiteLLM to analyze articles and convert them into structured events.
+- The news analyzer collects articles from feeds and news APIs, drops known ones, lets the model pick those with an impact on the traded instruments, and converts only these into structured events.
 - **Extensible**: You can easily build new triggers (RSI, Social Monitoring) that connect via WebSocket.
 
 ### Trading Group Services

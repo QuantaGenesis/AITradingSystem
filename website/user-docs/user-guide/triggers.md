@@ -52,7 +52,7 @@ Each trigger is a standalone process (like the news analyzer) that runs outside 
 3. Open `.env` and set the required variables:
    - **`EVENT_WS_TRIGGER_TOKEN`**: Paste your copied trigger token.
    - **`EVENT_WS_URL`**: Point to the gateway event server (default: `ws://localhost:8000/ws/events`).
-   - Also configure any news provider keys and LLM settings.
+   - Also configure the LLM settings. The default news source `rss` needs no key.
 4. Synchronize dependencies using `uv` and start the trigger service:
    ```bash
    uv sync
@@ -60,6 +60,27 @@ Each trigger is a standalone process (like the news analyzer) that runs outside 
    ```
 
 Once started, the trigger service will connect to the gateway. Its status in the dashboard will change to **🟢 Online** once it successfully establishes a connection.
+
+---
+
+## How the news analyzer works
+
+Every 3 minutes the analyzer asks its news sources: crypto newspapers, central banks, US statistics, regulators and world news. It sends only the few articles that can move the price of what your groups trade.
+
+1. Old, known and unrelated articles are dropped. This uses no tokens.
+2. The model compares all new titles in one short call. It rates their impact from 1 to 10 and recognizes the same event in different newspapers.
+3. Articles with an impact of 6 or more are read in full and analyzed. Each one becomes a signal for the groups it concerns.
+
+Without an online trading group the analyzer uses no tokens. After a restart it still knows which articles it has handled.
+
+| Variable in `.env` | Default | Effect |
+|---|---|---|
+| `NEWS_MIN_IMPACT` | `6` | `5` gives more signals and more discussions, `7` only major events |
+| `NEWS_MAX_AGE_MINUTES` | `360` | Older articles are ignored |
+| `RSS_FEEDS` | built-in list | Your own list of feeds, as a JSON array |
+| `NEWS_PROVIDERS` | `["rss"]` | Add `alpaca` for news that arrive at once. It needs a key |
+
+If the analyzer runs in a container, set `NEWS_CACHE_DIR` to a folder on a volume. Check the terms of a news site before you add it.
 
 ---
 
