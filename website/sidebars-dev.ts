@@ -16,6 +16,7 @@ const sidebars: SidebarsConfig = {
         'architecture/event-system',
         'architecture/websocket-protocol',
         'architecture/execution',
+        'architecture/system-log',
       ],
     },
     {

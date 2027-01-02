@@ -8,8 +8,16 @@
 # docker-compose.override.yml (hot-reload, ports dev, v.v.)
 # =============================================================================
 
+# Docker keeps container logs without a limit by default.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 services:
   database:
+    logging: *logging
     image: pgvector/pgvector:pg17-trixie
     container_name: aitrading-db
     restart: unless-stopped
@@ -27,6 +35,7 @@ services:
       start_period: 10s
 
   backend:
+    logging: *logging
     build:
       context: ../AITradingSystem-backend
       dockerfile: Dockerfile
@@ -41,6 +50,8 @@ services:
       - CORS_ORIGINS=${CORS_ORIGINS:-*}
       - LLM_ALLOWED_ORIGINS=${LLM_ALLOWED_ORIGINS:-}
       - ORDER_SYNC_INTERVAL_S=${ORDER_SYNC_INTERVAL_S:-60}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - SYSTEM_LOG_MAX_ROWS_PER_LEVEL=${SYSTEM_LOG_MAX_ROWS_PER_LEVEL:-5000}
       - EXPERIENCE_EXTRACTION_ENABLED=${EXPERIENCE_EXTRACTION_ENABLED:-true}
       - EXPERIENCE_EXTRACTION_INTERVAL_S=${EXPERIENCE_EXTRACTION_INTERVAL_S:-300}
       - EXPERIENCE_LLM_MODEL=${EXPERIENCE_LLM_MODEL:-}
@@ -53,6 +64,7 @@ services:
       - backend_data:/app/data
 
   frontend:
+    logging: *logging
     build:
       context: ../AITradingSystem-frontend-new
       dockerfile: Dockerfile

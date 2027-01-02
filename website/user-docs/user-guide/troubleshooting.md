@@ -10,7 +10,7 @@ sidebar_position: 8
 
 1. Check that the trade account is **bound** to the trading group.
 2. Confirm the account **Mode** — in Simulated mode, orders are emulated; check the discussions panel to see if decisions are being made.
-3. Check **Trade Ops → System Logs** filtered to `error` level for the group's source ID.
+3. Open **Errors** and filter by the group's name as the source. Its warnings are under the level **Warnings**.
 
 ## Account deletion is blocked
 
@@ -26,7 +26,7 @@ Inspect the system log entry — the `code` and `detail` fields contain the exch
 ## Trigger shows Offline
 
 The trigger's status is based on whether it has sent any event or system message in the last 5 minutes. Possible causes:
-- The trigger service process stopped — check its logs
+- The trigger service process stopped. The page **Errors** shows what it reported before. What happens without a connection to the backend, such as a wrong token at the start, is only in the log of its container
 - The trigger is running but sending no events (all articles filtered out as low priority)
 - WebSocket connection lost — the trigger should auto-reconnect with exponential backoff
 

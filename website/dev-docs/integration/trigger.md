@@ -94,3 +94,5 @@ Skip articles published before `published_after` and those in `known_urls`. Repo
 
 Do not send `source` or `source_id`; the gateway injects source identity from the trigger token.
 
+Send errors here too. The system log [counts repeats](../architecture/websocket-protocol.md#log-frame) in one row.
+

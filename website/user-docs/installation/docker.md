@@ -100,7 +100,7 @@ If there are schema migrations they run automatically on backend restart.
 | **Reverse proxy / TLS** | Put Nginx or Caddy in front; enable HTTPS |
 | **Firewall** | Backend (`8000`) must not be exposed directly to the internet |
 | **Volume backups** | Schedule regular backups of `postgres_data_ai` volume |
-| **Log rotation** | Configure Docker log drivers for long-running deployments |
+| **Log rotation** | `docker-compose.yml` keeps at most 5 files of 10 MB per container. Start agents and analyzers with `--log-opt max-size=10m --log-opt max-file=5` |
 
 ---
 

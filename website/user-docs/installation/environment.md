@@ -33,6 +33,8 @@ The backend will **refuse to start** if `AUTH_SECRET` is set to `dev-insecure-se
 | `FRONTEND_PORT` | `3333` | Host port for the frontend container. |
 | `VITE_API_BASE_URL` | *(empty)* | If set, the frontend calls this URL for API requests instead of using the built-in Nginx proxy. Use when the frontend and backend are on separate subdomains. |
 | `ORDER_SYNC_INTERVAL_S` | `60` | Background order/position sync interval in seconds (minimum 30). |
+| `LOG_LEVEL` | `INFO` | The least important level in the log of the backend container: `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`. `WARNING` also hides the line of each request. The **Errors** page gets every warning and error with any value. Agents and analyzers have the same variable in their own `.env`. |
+| `SYSTEM_LOG_MAX_ROWS_PER_LEVEL` | `5000` | Rows that the system log keeps of each level (minimum 100). The oldest are deleted first. |
 | `EXPERIENCE_EXTRACTION_ENABLED` | `true` | Enable the automatic LLM experience extraction loop. |
 | `EXPERIENCE_EXTRACTION_INTERVAL_S` | `300` | Interval for the experience extraction cycle in seconds. |
 | `EXPERIENCE_LLM_MODEL` | *(empty)* | LLM model used for experience extraction (LiteLLM format, e.g. `openrouter/openai/gpt-4o-mini`). |

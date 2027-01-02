@@ -187,9 +187,16 @@ The receipt says `monitor_triggered`, `monitor_closed` or `monitor_match_refused
   "level": "error",
   "code": "AGENT_RECURSION_LIMIT",
   "message": "Agent hit recursion limit",
-  "detail": {}
+  "detail": {"error": "50 steps without a decision"},
+  "count": 3,
+  "first_at": "2027-01-02T10:00:00Z",
+  "logged_at": "2027-01-02T10:04:00Z"
 }
 ```
+
+`count`, `first_at` and `logged_at` are optional. Use them to send repeats as one frame.
+
+Warnings, errors and critical logs with the same source, level, code and cause share a row in `system_logs`, which counts them. The cause is the `message` with the `error`, `errors`, `reason`, `termination_reason` and `exception` of the `detail`. IDs, times and numbers in it are ignored, except for error codes. Put other context in different keys of `detail`. After 20 different causes for one source, level and code within an hour, the others share one row. Info logs share a row only if they are identical.
 
 ## Server ACKs
 
