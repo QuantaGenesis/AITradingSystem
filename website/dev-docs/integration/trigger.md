@@ -62,6 +62,24 @@ The `payload` field is a JSON object. Do not send a JSON string.
 Triggers are not allowed to send `category: "decision"` events. Attempting to do so returns `forbidden_event`.
 :::
 
+## Watching for Awaited News
+
+Trading groups can wait for a news event. A trigger that connects with the header `X-Monitor-Protocol: 1` receives the open conditions as `config.news_monitors` in the ACK, and again in a `config_update` titled `news_monitors_changed`.
+
+```json
+{
+  "monitor_id": "uuid",
+  "condition_id": "c1",
+  "event": "The Federal Reserve announces its rate decision",
+  "symbol": "BTCUSDT",
+  "published_after": "2027-01-02T18:20:00+00:00",
+  "expires_at": "2027-01-03T18:50:00+00:00",
+  "known_urls": ["https://news.example/preview"]
+}
+```
+
+Skip articles published before `published_after` and those in `known_urls`. Report a match with a [`monitor_match` frame](../architecture/websocket-protocol.md#event-monitor-frames). Send the article as a normal signal too. The gateway leaves out the groups that already received it through their monitor.
+
 ## Sending Logs
 
 ```json

@@ -26,6 +26,7 @@ Every frame is a JSON object with `kind`:
 | `event` | Domain events: signals, decisions, config updates |
 | `log` | Operational logs and discussion logs |
 | `ack` | Server acknowledgements |
+| `monitor_match` | An analyzer found an article that a group waits for |
 
 Event frames also include `category`:
 
@@ -34,6 +35,7 @@ Event frames also include `category`:
 | `signal` | Trigger | Market signal routed to trading groups |
 | `decision` | Trading Group | Trade decision routed to execution |
 | `config_update` | Backend | Live config push |
+| `monitor_alert` | Backend | An event that the trading group waits for has happened, or its time is up |
 
 `payload` is always a JSON object. Never send JSON encoded as a string.
 
@@ -109,6 +111,73 @@ Event frames also include `category`:
   }
 }
 ```
+
+## Event Monitor Frames
+
+Clients that support [event monitors](event-system.md#event-monitors) connect with the header `X-Monitor-Protocol: 1`. Without it a trading group receives no alerts, and an analyzer does not count as a news watcher.
+
+A `MONITOR` decision may carry a `monitor` in its payload:
+
+```json
+{
+  "symbol": "BTCUSDT",
+  "action": "MONITOR",
+  "confidence_pct": 60,
+  "reasoning": "Wait for a close above the range.",
+  "monitor": {
+    "timeout_minutes": 240,
+    "reference_price": 62000.0,
+    "atr": 310.0,
+    "conditions": [
+      {
+        "kind": "price", "rule": "close", "side": "above", "price": 62500.0, "timeframe": "15m",
+        "plan": {"action": "BUY", "entry": 62500.0, "stop_loss": 62000.0, "take_profit": 64000.0, "confidence_pct": 70}
+      },
+      {"kind": "price", "rule": "touch", "side": "below", "price": 61500.0},
+      {"kind": "news", "event": "The Federal Reserve announces its rate decision", "if_happens": "A cut is bullish."}
+    ],
+    "context": {"briefing": "Reports of the members..."}
+  },
+  "cancel_monitors": ["uuid-of-an-open-monitor"]
+}
+```
+
+The receipt of the decision holds `monitor`: either `{"id": "<uuid>", "status": "waiting", "expires_at": "..."}` or `{"error": "<reason>"}`. A refused monitor does not invalidate the decision.
+
+The alert to the group:
+
+```json
+{
+  "kind": "event",
+  "category": "monitor_alert",
+  "source": "server.event_monitor",
+  "id": "monitor-uuid",
+  "priority": 9,
+  "title": "BTCUSDT: 15m close above 62,500 reached, the candle closed at 62,540.",
+  "payload": {"monitor_id": "monitor-uuid", "discussion_id": "discussion-uuid", "outcome": "price"}
+}
+```
+
+`outcome` is `price`, `news` or `timeout`. The group answers with a normal `decision` whose `trace` has the `monitor_id`. The backend adds it to the same discussion. It answers `monitor_closed` if the monitor was cancelled meanwhile.
+
+An analyzer reports an article:
+
+```json
+{
+  "kind": "monitor_match",
+  "monitor_id": "monitor-uuid",
+  "condition_id": "c3",
+  "delivery_key": "<sha256 of the article version>",
+  "title": "Fed cuts rates by 25 basis points",
+  "url": "https://news.example/fed",
+  "feed": "coindesk",
+  "published_at": "2027-01-02T19:00:00+00:00",
+  "summary": "Text of the article",
+  "quote": "The Federal Reserve cut its policy rate by 25 basis points."
+}
+```
+
+The receipt says `monitor_triggered`, `monitor_closed` or `monitor_match_refused`. All three are final.
 
 ## Log Frame
 

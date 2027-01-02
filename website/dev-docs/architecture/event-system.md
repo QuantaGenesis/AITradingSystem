@@ -23,6 +23,7 @@ Event frames use `category`:
 | `signal` | Trigger -> Gateway -> Trading Group |
 | `decision` | Trading Group -> Gateway -> Trade Execution |
 | `config_update` | Backend -> Trigger or Trading Group |
+| `monitor_alert` | Backend -> Trading Group |
 
 All event payloads are structured JSON objects. The system no longer uses JSON encoded as a string inside `payload`.
 
@@ -57,4 +58,29 @@ flowchart TD
 2. **Persist**: Event payload objects are serialized to the text `events.payload` column.
 3. **Execute**: `category: "decision"` events invoke trade execution.
 4. **Dispatch**: The gateway sends v3 envelopes to subscribers whose channel matches `targets`.
+
+## Event Monitors
+
+A group that answers a signal with `MONITOR` can name what it waits for. The system then watches for it and continues the same discussion when it happens.
+
+```mermaid
+flowchart LR
+  group[Trading group] -->|MONITOR with conditions| db[(event_monitors)]
+  db --> market[Market monitor in the backend]
+  db --> analyzer[Analyzer]
+  exchange[Exchange candle stream] --> market
+  news[News feeds] --> analyzer
+  analyzer -->|monitor_match| db
+  market -->|price or timeout| db
+  db -->|monitor_alert| group
+```
+
+- **Price conditions** are checked by the market monitor, a background service in the backend. It follows the 1m candles of every symbol that an online group trades or an open monitor needs, over the public WebSocket of Bybit, OKX or Binance. It checks closed candles only, and it reads missed candles over REST after a reconnect.
+- **News conditions** are checked by the analyzers before their normal filter. Two model calls decide: one compares new articles with the open conditions, and one reads the matching article again in full.
+- **Ownership**: a discussion has at most one open monitor, and a group at most three. A discussion waits at most twice.
+- **Once only**: every change of state requires the monitor to be still `waiting`, so a price and an article that arrive together wake the group once.
+- **Delivery**: the alert carries IDs only. The group claims it over REST when it is ready to continue. The backend sends it again after a reconnect, and after 15 minutes without an answer.
+- **End without an alert**: a new position ends the group's waits for prices, an administrator can press **Stop waiting**, and a price condition without a plan closes the monitor because the idea was wrong.
+
+The market monitor runs in the backend process. Run one backend instance, as for the WebSocket gateway.
 

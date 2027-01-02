@@ -86,6 +86,26 @@ Sent by the backend.
 }
 ```
 
+## Monitor Alert
+
+Sent by the backend to a trading group that waits for an event.
+
+```json
+{
+  "kind": "event",
+  "category": "monitor_alert",
+  "id": "monitor-uuid",
+  "title": "ETHUSDT: price above 1,600 reached, the candle closed at 1,602.",
+  "payload": {
+    "monitor_id": "monitor-uuid",
+    "discussion_id": "discussion-uuid",
+    "outcome": "price"
+  }
+}
+```
+
+See [Event Monitors](../architecture/event-system.md#event-monitors).
+
 ## Log
 
 ```json

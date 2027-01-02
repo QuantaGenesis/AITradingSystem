@@ -94,6 +94,25 @@ Execution engine places order (if account is bound)
 
 ---
 
+## Waiting for an event
+
+Sometimes the leader likes an idea but misses one thing, such as a close above resistance or a central bank decision. It can then answer **MONITOR** and say what it waits for:
+
+- **A price.** The system follows the 1m candles of the group's exchange. Bybit, OKX and Binance are supported.
+- **A news event.** The analyzers compare new articles with it.
+- **A time limit.** The group is also woken when the time is up, and then it must decide.
+
+When the event happens, the group continues the same discussion with its earlier reports and its plan. New opinions and the order appear under the marker **Discussion continues**.
+
+- A discussion waits for one event at a time and at most twice. A group has at most three open events, and it still handles other signals meanwhile.
+- **Trading Groups → Discussions** lists what the group waits for, with the time left. Administrators can press **Stop waiting**.
+- On the **Topology** page, click **Market monitor** to see the price streams and every open event.
+- When the group opens a position, its waits for prices end. Waits for news stay.
+
+The agent and the analyzer must run a version that supports this. Waiting for news needs at least one connected analyzer.
+
+---
+
 ## Test Event
 
 Use the **Test Event** button to fire a simulated trigger event directly from the dashboard. This is the fastest way to validate your group setup without running a real trigger service.

@@ -135,6 +135,18 @@ The backend persists `TRADING_GROUP_DISCUSSION_LOG` details to the `trading_grou
 
 Work done after the decision, such as graph edits, goes in a second log with the code `TRADING_GROUP_DISCUSSION_REVIEW`. Its `detail` holds `group_id`, `decision_id`, `correlation_id` and `member_opinions`. The backend adds these opinions to the stored discussion.
 
+## Waiting for an Event
+
+Instead of ending a signal with `MONITOR`, a group can ask the system to wake it at a price, after a news event or when a time limit ends. See [Event Monitor Frames](../architecture/websocket-protocol.md#event-monitor-frames) for the messages.
+
+1. Connect with the header `X-Monitor-Protocol: 1`.
+2. Before a discussion, read `GET /api/agent/monitors`. It returns the rules (`limits`), the `open` monitors and the last `closed` ones. `limits.price` and `limits.news` say what can be watched now.
+3. Send the `MONITOR` decision with a `monitor`.
+4. On a `monitor_alert`, call `POST /api/agent/monitors/<id>/start` when your group is ready to continue. It returns the original signal, the earlier decision, your stored `context` and what happened. Status `409` means that the monitor is closed, so drop the alert.
+5. Send the decision with `trace.monitor_id`. The new opinions and the order go into the same discussion.
+
+Both endpoints use your token as a Bearer token.
+
 ## Minimal Python Sender
 
 ```python
